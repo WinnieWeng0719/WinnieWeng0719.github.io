@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>末舫模型工作室 - 風景模型加工廠</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft JhengHei', Arial, sans-serif;
+            line-height: 1.6;
+            color: #f5f5dc;
+            background: linear-gradient(135deg, #2a2420 0%, #1a1a1a 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #1a1410;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+        }
+
+        header {
+            background: linear-gradient(135deg, #2a2420 0%, #3e2723 100%);
+            color: #f5f5dc;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 3px solid #8d6e63;
+            position: relative;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            color: #faf8f3;
+        }
+
+        .contact-info {
+            margin-top: 15px;
+            font-size: 0.95em;
+            color: #faf8f3;
+        }
+
+        .cart-icon {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            cursor: pointer;
+            font-size: 2em;
+            color: #faf8f3;
+            transition: all 0.3s;
+            user-select: none;
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #d32f2f;
+            color: white;
+            border-radius: 50%;
+            width: 26px;
+            height: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.5em;
+            font-weight: bold;
+        }
+
+        .banner {
+            width: 100%;
+            height: 400px;
+            background: #3e2723;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        nav {
+            background: #2a2420;
+            padding: 15px 0;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 2px solid #8d6e63;
+        }
+
+        nav a {
+            color: #faf8f3;
+            text-decoration: none;
+            padding: 10px 25px;
+            margin: 0 5px;
+            display: inline-block;
+            transition: all 0.3s;
+            border-radius: 5px;
+        }
+
+        nav a:hover {
+            background: #6d4c41;
+            color: #fff;
+        }
+
+        .section { padding: 50px 30px; }
+        
+        .series-section {
+            background: #2a2420;
+            padding: 40px 30px;
+            margin-bottom: 50px;
+            border-radius: 10px;
+            border: 2px solid #6d4c41;
+        }
+
+        .series-title {
+            font-size: 2em;
+            color: #faf8f3;
+            margin-bottom: 30px;
+            text-align: center;
+            border-bottom: 1px solid #5d4037;
+            padding-bottom: 10px;
+        }
+
+        .products {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 40px;
+            justify-items: center;
+        }
+
+        .product-card {
+            background: #1a1410;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 2px solid #5d4037;
+            width: 100%;
+            transition: 0.3s;
+        }
+
+        .product-card:hover { transform: translateY(-10px); border-color: #8d6e63; }
+        .product-card img { width: 100%; aspect-ratio: 1/1; object-fit: cover; display: block; background: #222; }
+
+        .product-info { padding: 25px; }
+        .product-info h3 { font-size: 1.6em; color: #faf8f3; margin-bottom: 15px; }
+        
+        .product-size {
+            background: #3e2723;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 15px 0;
+            font-size: 0.9em;
+            border-left: 3px solid #8d6e63;
+        }
+
+        .product-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; }
+        .product-price { font-size: 1.8em; color: #bcaaa4; font-weight: bold; }
+
+        .add-to-cart-btn {
+            background: linear-gradient(135deg, #6d4c41, #8d6e63);
+            color: white; border: none; padding: 12px 24px; border-radius: 8px;
+            cursor: pointer; font-weight: bold; transition: 0.3s;
+        }
+
+        /* 購物車彈窗 */
+        .cart-modal {
+            display: none; position: fixed; z-index: 1000;
+            left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9);
+        }
+
+        .cart-content {
+            background: #1a1410; margin: 5% auto; width: 90%; max-width: 800px;
+            border: 3px solid #8d6e63; border-radius: 15px; max-height: 85vh; overflow-y: auto;
+        }
+
+        .cart-header { background: #3e2723; padding: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .cart-items { padding: 20px; }
+        
+        .cart-item {
+            display: flex; justify-content: space-between; align-items: center;
+            background: #2a2420; padding: 15px; margin-bottom: 10px; border-radius: 8px;
+        }
+
+        .quantity-btn { background: #6d4c41; color: white; border: none; width: 30px; height: 30px; cursor: pointer; border-radius: 4px; }
+        .remove-btn { background: #d32f2f; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; }
+
+        .cart-summary { padding: 30px; border-top: 2px solid #8d6e63; background: #2a2420; }
+        .checkout-btn { width: 100%; background: #4caf50; color: white; border: none; padding: 15px; font-size: 1.2em; font-weight: bold; border-radius: 8px; cursor: pointer; }
+
+        .notification {
+            position: fixed; top: 20px; right: 20px; background: #4caf50; color: white;
+            padding: 15px 25px; border-radius: 8px; z-index: 2000; display: none;
+        }
+
+        footer { background: #2a2420; text-align: center; padding: 40px; border-top: 3px solid #8d6e63; }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>末舫模型工作室</h1>
+            <div class="contact-info">
+                <p>📍 地址:臺北市N109區奇蹟鎮18號 | 📞 電話:4685416828</p>
+            </div>
+            <div class="cart-icon" onclick="openCart()">
+                🛒 <span class="cart-badge" id="cartBadge">0</span>
+            </div>
+        </header>
+
+        <nav>
+            <a href="#steel">鋼鐵紀元</a>
+            <a href="#arcane-dust">燼夢餘章</a>
+            <a href="#dream">造夢工坊</a>
+            <a href="#space">異變時空</a>
+        </nav>
+
+        <section class="section" id="steel">
+            <div class="series-section">
+                <h2 class="series-title">鋼鐵紀元系列</h2>
+                <div class="products">
+                    <div class="product-card">
+                        <img src="寂滅齒輪.png" alt="寂滅齒輪">
+                        <div class="product-info">
+                            <h3>寂滅齒輪</h3>
+                            <p>展現文明沒落後的機械城鎮。主體由斑駁工字鋼樑、交錯銅管及半埋生鏽齒輪組成。</p>
+                            <div class="product-size">實體尺寸:22cm × 15cm × 18cm</div>
+                            <div class="product-footer">
+                                <div class="product-price">NT$1,900</div>
+                                <button class="add-to-cart-btn" onclick="addToCart('寂滅齒輪', 1900)">加入購物車</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="product-card">
+                        <img src="黃金遺骸.png" alt="黃金遺骸">
+                        <div class="product-info">
+                            <h3>黃金遺骸</h3>
+                            <p>傾斜鐘樓殘骸，內部發條裸露，金屬色澤在深色礫石對比下閃耀永恆光芒。</p>
+                            <div class="product-size">實體尺寸:15cm × 15cm × 25cm</div>
+                            <div class="product-footer">
+                                <div class="product-price">NT$2,000</div>
+                                <button class="add-to-cart-btn" onclick="addToCart('黃金遺骸', 2000)">加入購物車</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="arcane-dust">
+            <div class="series-section">
+                <h2 class="series-title">燼夢餘章系列</h2>
+                <div class="products">
+                    <div class="product-card">
+                        <img src="朧月迴廊.png" alt="朧月迴廊">
+                        <div class="product-info">
+                            <h3>朧月迴廊</h3>
+                            <p>若隱若現的古老建築，懸浮發光體為場景鍍上神秘憂鬱的藍紫色光暈。</p>
+                            <div class="product-size">尺寸:25cm × 10cm × 15cm</div>
+                            <div class="product-footer">
+                                <div class="product-price">NT$1,850</div>
+                                <button class="add-to-cart-btn" onclick="addToCart('朧月迴廊', 1850)">加入購物車</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="product-card">
+                        <img src="沉溺之森.png" alt="沉溺之森">
+                        <div class="product-info">
+                            <h3>沉溺之森</h3>
+                            <p>散發幽藍光芒的古樹根部盤踞在樹脂「湖泊」中，營造空靈孤寂氛圍。</p>
+                            <div class="product-size">尺寸:18cm × 18cm × 18cm</div>
+                            <div class="product-footer">
+                                <div class="product-price">NT$1,650</div>
+                                <button class="add-to-cart-btn" onclick="addToCart('沉溺之森', 1650)">加入購物車</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="product-card">
+                        <img src="遺落篇章.png" alt="遺落篇章">
+                        <div class="product-info">
+                            <h3>遺落篇章</h3>
+                            <p>捕捉凝結在時間裡的夢境園林，迴廊蜿蜒、水池靜謐，一切沉浸在永恆。 </p>
+                            <div class="product-size">尺寸:15cm × 15cm × 20cm</div>
+                            <div class="product-footer">
+                                <div class="product-price">NT$2,000</div>
+                                <button class="add-to-cart-btn" onclick="addToCart('遺落篇章', 2000)">加入購物車</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="dream">
+            <div class="series-section">
+                <h2 class="series-title">造夢工坊系列</h2>
+                <div class="products">
+                    <div class="product-card">
+                        <img src="糖衣天國.png" alt="糖衣天國">
+                        <div class="product-info">
+                            <h3>糖衣天國</h3>
+                            <p>融合夢核懷舊感與魔幻絢爛，呈現充滿色彩與光影律動的異次元入口。</p>
+                            <div class="product-size">尺寸:20cm × 20cm × 22cm</div>
+                            <div class="product-footer">
+                                <div class="product-price">NT$1,699</div>
+                                <button class="add-to-cart-btn" onclick="addToCart('糖衣天國', 1699)">加入購物車</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="product-card">
+                        <img src="天境迷蹤.png" alt="天境迷蹤">
+                        <div class="product-info">
+                            <h3>天境迷蹤</h3>
+                            <p>無重力的液態夢境，懸浮發光球體與奇異植被交織成夢幻森林。</p>
+                            <div class="product-size">尺寸:18cm × 18cm × 20cm</div>
+                            <div class="product-footer">
+                                <div class="product-price">NT$1,750</div>
+                                <button class="add-to-cart-btn" onclick="addToCart('天境迷蹤', 1750)">加入購物車</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="space">
+            <div class="series-section">
+                <h2 class="series-title">異變時空系列</h2>
+                <div class="products">
+                    <div class="product-card">
+                        <img src="霓虹法典.png" alt="霓虹法典">
+                        <div class="product-info">
+                            <h3>霓虹法典</h3>
+                            <p>未來都市煉金室，脈衝光纖與投影螢幕組成魔法陣，螺旋塔身鑲嵌電子回路。</p>
+                            <div class="product-size">尺寸:12cm × 12cm × 30cm</div>
+                            <div class="product-footer">
+                                <div class="product-price">NT$2,100</div>
+                                <button class="add-to-cart-btn" onclick="addToCart('霓虹法典', 2100)">加入購物車</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="product-card">
+                        <img src="虛擬禁閱室.png" alt="虛擬禁閱室">
+                        <div class="product-info">
+                            <h3>虛擬禁閱室</h3>
+                            <p>流動螢光能量的魔幻書架，結合電子脈衝、賽博控制台與能量導線。</p>
+                            <div class="product-size">尺寸:20cm × 20cm × 28cm</div>
+                            <div class="product-footer">
+                                <div class="product-price">NT$2,100</div>
+                                <button class="add-to-cart-btn" onclick="addToCart('虛擬禁閱室', 2100)">加入購物車</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <p>&copy; 2026 末舫模型工作室 版權所有</p>
+        </footer>
+    </div>
+
+    <div id="cartModal" class="cart-modal">
+        <div class="cart-content">
+            <div class="cart-header">
+                <h2>🛒 您的購物車</h2>
+                <span style="cursor:pointer; font-size: 2.5em; color: #bcaaa4;" onclick="closeCart()">&times;</span>
+            </div>
+            <div id="cartItems" class="cart-items"></div>
+            <div id="cartSummary" class="cart-summary"></div>
+        </div>
+    </div>
+
+    <div id="notification" class="notification"></div>
+
+    <script>
+        let cart = JSON.parse(localStorage.getItem('modelShopCart')) || [];
+
+        function updateCartBadge() {
+            const total = cart.reduce((sum, item) => sum + item.qty, 0);
+            document.getElementById('cartBadge').innerText = total;
+        }
+
+        function addToCart(name, price) {
+            const index = cart.findIndex(item => item.name === name);
+            if (index > -1) {
+                cart[index].qty += 1;
+            } else {
+                cart.push({ name, price, qty: 1 });
+            }
+            saveCart();
+            showNotification(`✅ 已將 ${name} 加入購物車`);
+        }
+
+        function openCart() {
+            document.getElementById('cartModal').style.display = 'block';
+            renderCart();
+        }
+
+        function closeCart() {
+            document.getElementById('cartModal').style.display = 'none';
+        }
+
+        function renderCart() {
+            const itemsDiv = document.getElementById('cartItems');
+            const summaryDiv = document.getElementById('cartSummary');
+            
+            if (cart.length === 0) {
+                itemsDiv.innerHTML = '<div style="text-align:center; padding:40px; opacity:0.5;">🛒 購物車目前是空的</div>';
+                summaryDiv.innerHTML = '';
+                return;
+            }
+
+            let html = '';
+            let total = 0;
+            cart.forEach((item, i) => {
+                total += item.price * item.qty;
+                html += `
+                <div class="cart-item">
+                    <div style="flex:1;">
+                        <h4 style="color:#fff;">${item.name}</h4>
+                        <small style="color:#bcaaa4;">單價 NT$${item.price.toLocaleString()}</small>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:15px;">
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <button class="quantity-btn" onclick="updateQty(${i}, -1)">-</button>
+                            <span style="min-width:20px; text-align:center;">${item.qty}</span>
+                            <button class="quantity-btn" onclick="updateQty(${i}, 1)">+</button>
+                        </div>
+                        <button class="remove-btn" onclick="removeItem(${i})">刪除</button>
+                    </div>
+                </div>`;
+            });
+
+            itemsDiv.innerHTML = html;
+            summaryDiv.innerHTML = `
+                <div style="display:flex; justify-content:space-between; margin-bottom:20px;">
+                    <span style="font-size:1.3em;">總計金額:</span>
+                    <span style="font-size:1.8em; color:#bcaaa4; font-weight:bold;">NT$${total.toLocaleString()}</span>
+                </div>
+                <button class="checkout-btn" onclick="checkout()">前往結帳</button>
+            `;
+        }
+
+        function updateQty(index, delta) {
+            cart[index].qty += delta;
+            if (cart[index].qty <= 0) cart.splice(index, 1);
+            saveCart();
+            renderCart();
+        }
+
+        function removeItem(index) {
+            cart.splice(index, 1);
+            saveCart();
+            renderCart();
+        }
+
+        function saveCart() {
+            localStorage.setItem('modelShopCart', JSON.stringify(cart));
+            updateCartBadge();
+        }
+
+        function showNotification(msg) {
+            const note = document.getElementById('notification');
+            note.innerText = msg;
+            note.style.display = 'block';
+            setTimeout(() => { note.style.display = 'none'; }, 2000);
+        }
+
+        function checkout() {
+            alert('感謝您的支持！訂單已收到，我們將盡快為您製作。');
+            cart = [];
+            saveCart();
+            closeCart();
+        }
+
+        window.onclick = function(e) {
+            if (e.target == document.getElementById('cartModal')) closeCart();
+        }
+
+        updateCartBadge();
+    </script>
+</body>
+</html>
